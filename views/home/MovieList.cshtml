@@ -1,0 +1,80 @@
+@model List<Mission06_DevinHolderness.Models.Movie>
+
+@{
+    ViewData["Title"] = "Movie Collection";
+}
+
+<div class="row mb-3">
+    <div class="col">
+        <h1 class="display-4">Joel's Movie Collection</h1>
+        <p class="lead">Total Movies: @Model.Count</p>
+    </div>
+    <div class="col text-end">
+        <a asp-action="AddMovie" class="btn btn-primary">Add New Movie</a>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Title</th>
+                <th>Year</th>
+                <th>Director</th>
+                <th>Rating</th>
+                <th>Edited</th>
+                <th>Copied to Plex</th>
+                <th>Lent To</th>
+                <th>Notes</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var movie in Model)
+            {
+                <tr>
+                    <td>@movie.Title</td>
+                    <td>@movie.Year</td>
+                    <td>@movie.Director</td>
+                    <td>@movie.Rating</td>
+                    <td>
+                        @if (movie.Edited)
+                        {
+                            <span class="badge bg-success">Yes</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">No</span>
+                        }
+                    </td>
+                    <td>
+                        @if (movie.CopiedToPlex)
+                        {
+                            <span class="badge bg-success">Yes</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">No</span>
+                        }
+                    </td>
+                    <td>@(movie.LentTo ?? "-")</td>
+                    <td>@(movie.Notes ?? "-")</td>
+                    <td>
+                        <a asp-action="EditMovie" asp-route-id="@movie.MovieId" class="btn btn-sm btn-warning">Edit</a>
+                        <form asp-action="DeleteMovie" asp-route-id="@movie.MovieId" method="post" style="display:inline;" 
+                              onsubmit="return confirm('Are you sure you want to delete @movie.Title?');">
+                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">
+        No movies in the collection yet. <a asp-action="AddMovie">Add your first movie!</a>
+    </div>
+}
